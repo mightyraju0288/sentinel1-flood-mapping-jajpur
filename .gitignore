@@ -1,0 +1,20 @@
+# Data is too large for GitHub (Sentinel-1 SAFE products, GeoTIFFs, patches)
+data/
+*.zip
+*.SAFE/
+*.tif
+*.tiff
+*.dim
+*.data/
+*.npz
+_cache/
+Predictions/
+
+# Python / Jupyter
+__pycache__/
+*.pyc
+.ipynb_checkpoints/
+
+# OS files
+Thumbs.db
+.DS_Store

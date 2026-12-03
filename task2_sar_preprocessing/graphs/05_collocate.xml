@@ -1,0 +1,28 @@
+<graph id="Collocate">
+  <version>1.0</version>
+  <node id="ReadBefore">
+    <operator>Read</operator>
+    <parameters><file>${before}</file></parameters>
+  </node>
+  <node id="ReadAfter">
+    <operator>Read</operator>
+    <parameters><file>${after}</file></parameters>
+  </node>
+  <node id="Collocate">
+    <operator>Collocate</operator>
+    <sources>
+      <reference>ReadBefore</reference>
+      <secondary>ReadAfter</secondary>
+    </sources>
+    <parameters>
+      <renameReferenceComponents>true</renameReferenceComponents>
+      <renameSecondaryComponents>true</renameSecondaryComponents>
+      <resamplingType>BILINEAR_INTERPOLATION</resamplingType>
+    </parameters>
+  </node>
+  <node id="Write">
+    <operator>Write</operator>
+    <sources><sourceProduct refid="Collocate"/></sources>
+    <parameters><file>${output}</file><formatName>BEAM-DIMAP</formatName></parameters>
+  </node>
+</graph>
