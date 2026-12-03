@@ -1,8 +1,9 @@
 # Sentinel-1 flood mapping: Jajpur, Odisha (2026)
 
-Flood mapping of **Jajpur district, Odisha** for the **August 2026 floods** using **Sentinel-1 SAR** imagery. Two parts:
-- A classic SAR change-detection pipeline in **ESA SNAP** that produces a flood mask.
-- A **deep-learning segmentation model (Residual U-Net)** trained to predict that flood mask from the radar bands.
+Flood mapping of **Jajpur district, Odisha** for the **August 2026 floods** using **Sentinel-1 SAR** imagery. Three parts:
+- **Task I:** choosing and downloading a before-flood and a peak-flood Sentinel-1 scene, with the flood date backed by news reports.
+- **Task II:** a classic SAR change-detection pipeline in **ESA SNAP** that produces a flood mask.
+- **Task III:** a **deep-learning segmentation model (Residual U-Net)** trained to predict that flood mask from the radar bands.
 
 Course project for **CS F425 Deep Learning** (BITS Pilani, 2026–27 Sem-I), by **Rajat Garg**. This repository contains my district (Jajpur) of the Team 06 project.
 
@@ -15,6 +16,39 @@ Course project for **CS F425 Deep Learning** (BITS Pilani, 2026–27 Sem-I), by 
 | Model (Task III) | ResUNet, 2.01 M parameters: **val IoU 0.869, Dice 0.930** |
 
 ![Validation patches: before/after inputs, ground truth and prediction](task3_deep_learning/Model_2_Jajpur_collage.png)
+
+---
+
+## Task I: flood event and scene selection
+
+**Goal:** build a before/after flood image pair for the district from free Sentinel-1 data.
+- The **before** image comes from the dry pre-monsoon period (reference date 15 May 2026).
+- The **after** image is taken at **peak flooding**, with the date established from news reports rather than chosen arbitrarily.
+
+**Flood event:**
+- Heavy rain in the **Baitarani** river basin caused river breaches in Jajpur district, mainly in the Dasarathpur and Bari blocks, and flooded several villages.
+- Floods were reported from about **15 to 18 August 2026**, with the peak on 18 August.
+- Source: *The Hindu*, ["Floods hit 7.85 lakh people in 6 Odisha districts"](https://www.thehindu.com/news/national/odisha/floods-hit-785-lakh-people-in-6-odisha-districts/article71356782.ece), 18 Aug 2026.
+
+**Search and download** (Copernicus Data Space Ecosystem):
+- **Area of interest:** the Jajpur district boundary, uploaded as a zipped shapefile.
+- **Filters:** Sentinel-1 → C-SAR → Level-1 **GRD (COG)**, polarisation **VV + VH**, immediate availability.
+- **Tile choice:** for each date, the product with the largest overlap with the district.
+
+| | Before flood | After flood (peak) |
+|---|---|---|
+| Product | `S1A_IW_GRDH_1SDV_20260517T122011_20260517T122040_064557_08219F_DFAD` | `S1D_IW_GRDH_1SDV_20260819T001241_20260819T001306_004187_007ABD_E1BC` |
+| Acquisition | 17 May 2026, 12:20 UTC | 19 Aug 2026, 00:12 UTC |
+| Satellite / pass | Sentinel-1A, ascending, relative orbit 85 | Sentinel-1D, descending, relative orbit 121 |
+| Why this date | Dry season, the acquisition closest to the 15 May reference | First acquisition after the reported 18 Aug peak |
+
+**Other candidates:**
+- An 8 May 2026 scene was also considered for the before image.
+- A 28 Aug 2026 ascending scene was considered for the after image. It shares the before scene's orbit, but it is ten days after the peak, when the water had started to recede.
+- **19 Aug** was kept because it is closest to peak inundation.
+- Trade-off: the before and after scenes come from different orbit directions, so hills and buildings show some false change (discussed in Task II).
+
+**Coverage:** the 19 Aug swath misses the eastern ~10% of the district, so all results refer to the 2,595 km² that both dates cover.
 
 ---
 
